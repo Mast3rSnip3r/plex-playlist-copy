@@ -2,6 +2,10 @@
 
 Copy all playlists from one Plex home user to another via the Plex API, preserving the exact item order in each playlist.
 
+## About
+
+Built for Plex Home setups where the admin has curated playlists and managed users (kids, guests) need their own copies. Plex has no native "copy playlist to another user" API, so this script does it directly: it reads the source user's playlists and their items in order, checks which items the destination user is allowed to see under their content-rating restrictions, and recreates each playlist on the destination — skipping any playlist that would be incomplete, and skipping playlists that already exist, so it's safe to run repeatedly.
+
 ## Requirements
 
 - Python 3.8+ (standard library only — nothing to pip install)
