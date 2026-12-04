@@ -8,6 +8,7 @@ Self-contained (Python 3 stdlib only). Run on a Mac terminal:
 It prompts for:
   - Plex server URL        e.g. http://127.0.0.1:32400
   - Admin API token        X-Plex-Token of the Plex Home admin account
+                           (or set the PLEX_TOKEN environment variable)
   - Source user name       playlists are copied FROM this home user
   - Destination user name  playlists are created ON this home user
 
@@ -25,7 +26,7 @@ Options:
 """
 import argparse
 import json
-import re
+import os
 import sys
 import urllib.parse
 import urllib.request
@@ -105,7 +106,7 @@ def main():
     args = ap.parse_args()
 
     server = args.server or ask('Plex server URL', 'http://127.0.0.1:32400')
-    admin_token = args.token or ask('Admin X-Plex-Token')
+    admin_token = args.token or os.environ.get('PLEX_TOKEN') or ask('Admin X-Plex-Token')
     source_name = (args.source or ask('Source user name')).lower()
     dest_name = (args.dest or ask('Destination user name')).lower()
 
