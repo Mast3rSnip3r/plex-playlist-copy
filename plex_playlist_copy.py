@@ -13,7 +13,8 @@ It prompts for:
   - Destination user name  playlists are created ON this home user
 
 Rules:
-  - Playlists already existing on the destination are skipped.
+  - Playlists already existing on the destination are skipped (default),
+    or deleted and recreated from the source with --replace.
   - A playlist is only created if EVERY item is visible to the destination
     user (rating restrictions). Partial playlists are skipped unless
     --allow-partial is passed.
@@ -21,6 +22,8 @@ Rules:
 Options:
   --allow-partial   create playlists even if some items are blocked
                     (items the destination can't see are omitted)
+  --replace         delete destination playlists that share a title with a
+                    source playlist, then recreate them from the source
   --dry-run         show what would be created, create nothing
   --server/--token/--source/--dest   skip the prompts
 """
@@ -102,6 +105,8 @@ def main():
     ap.add_argument('--source')
     ap.add_argument('--dest')
     ap.add_argument('--allow-partial', action='store_true')
+    ap.add_argument('--replace', action='store_true',
+                    help='delete same-titled destination playlists and recreate from source')
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
@@ -142,14 +147,24 @@ def main():
                 visible.add(it['ratingKey'])
     print(f'destination sees {len(visible)} movies')
 
-    existing = {m['title'] for m in paged(server, '/playlists', dst_tok)}
+    existing = {m['title']: m for m in paged(server, '/playlists', dst_tok)}
 
-    created = skipped_exist = skipped_blocked = 0
+    created = skipped_exist = skipped_blocked = replaced = 0
     for p in playlists:
         if p['title'] in existing:
-            skipped_exist += 1
-            print(f'  skip (exists): {p["title"]}')
-            continue
+            if not args.replace:
+                skipped_exist += 1
+                print(f'  skip (exists): {p["title"]}')
+                continue
+            # delete the destination's same-titled playlist, then recreate below
+            old = existing[p['title']]
+            if args.dry_run:
+                print(f'  would replace: {p["title"]} (delete ratingKey {old["ratingKey"]}, recreate {len(p["ratingKeys"])} items)')
+                replaced += 1
+                continue
+            api(server, f'/playlists/{old["ratingKey"]}', dst_tok, method='DELETE')
+            replaced += 1
+            print(f'  deleted old: {p["title"]} (ratingKey {old["ratingKey"]})')
         rks = p['ratingKeys']
         blocked = [rk for rk in rks if rk not in visible]
         if blocked and not args.allow_partial:
@@ -167,8 +182,8 @@ def main():
         created += 1
         print(f'  created: {p["title"]} -> ratingKey {md.get("ratingKey")} ({md.get("leafCount")} items)')
 
-    print(f'\nDONE: {created} created, {skipped_exist} already existed, {skipped_blocked} skipped (blocked items)'
-          + (' [DRY RUN]' if args.dry_run else ''))
+    print(f'\nDONE: {created} created, {replaced} replaced, {skipped_exist} already existed, '
+          f'{skipped_blocked} skipped (blocked items)' + (' [DRY RUN]' if args.dry_run else ''))
 
 
 if __name__ == '__main__':

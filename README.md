@@ -67,8 +67,9 @@ The script matches users by their Plex Home **display title** (the name shown in
 
 | Flag | Meaning |
 |---|---|
-| `--dry-run` | Print what would be created/skipped; create nothing. **Always run this first.** |
+| `--dry-run` | Print what would be created/skipped/replaced; change nothing. **Always run this first.** |
 | `--allow-partial` | Also create playlists where some items are blocked by the destination's content-rating restrictions (blocked items are omitted). Off by default: playlists with any blocked item are skipped entirely. |
+| `--replace` | **Destructive on the destination:** any playlist there that shares a title with a source playlist is deleted and recreated from the source (new item order/content). Default is to skip existing playlists untouched. |
 | `--server URL` | Plex server base URL |
 | `--token TOKEN` | Admin X-Plex-Token (prefer `PLEX_TOKEN` env var) |
 | `--source NAME` | Source home user display title |
@@ -80,14 +81,14 @@ The script matches users by their Plex Home **display title** (the name shown in
 2. Reads every playlist of the **source** user, including exact item order.
 3. Scans which movie-library items the **destination** user can actually see (their rating restrictions apply).
 4. Creates each playlist on the destination via `POST /playlists`, **only when every item is visible** — otherwise skipped (unless `--allow-partial`).
-5. Playlists that already exist on the destination (same title) are skipped, so the script is safe to re-run.
+5. Playlists that already exist on the destination (same title) are skipped by default, so the script is safe to re-run. With `--replace`, they are deleted and recreated from the source instead.
 
 ## Safety notes
 
-- Read-only on the source; only creates playlists on the destination
+- Read-only on the source; creates playlists only on the destination (and only deletes there with `--replace`)
 - Tokens are held in memory only and never written to disk by this script
-- Re-running is idempotent (existing playlists are skipped)
-- Use `--dry-run` first to preview
+- Re-running without `--replace` is idempotent (existing playlists are skipped)
+- Use `--dry-run` first to preview — especially before `--replace`
 
 ## Troubleshooting
 
