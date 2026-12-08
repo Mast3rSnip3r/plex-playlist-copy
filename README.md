@@ -47,7 +47,7 @@ Non-interactive:
 
 ```bash
 python3 plex_playlist_copy.py \
-  --server http://192.168.1.10:32400 \
+  --server http://127.0.0.1:32400 \
   --source "MyName" \
   --dest "KidsAccount"
 ```
