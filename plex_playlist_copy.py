@@ -162,7 +162,7 @@ def main():
                 print(f'  would replace: {p["title"]} (delete ratingKey {old["ratingKey"]}, recreate {len(p["ratingKeys"])} items)')
                 replaced += 1
                 continue
-            api(server, f'/playlists/{old["ratingKey"]}', dst_tok, method='DELETE')
+            api(server, f'/playlists/{old["ratingKey"]}', dst_tok, method='DELETE', want_json=False)
             replaced += 1
             print(f'  deleted old: {p["title"]} (ratingKey {old["ratingKey"]})')
         rks = p['ratingKeys']
